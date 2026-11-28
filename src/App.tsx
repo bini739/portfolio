@@ -25,6 +25,7 @@ import {
 } from './data/portfolioData';
 import { ProjectModal } from './components/ProjectModal';
 import { QrModal } from './components/QrModal';
+import { ProjectCardVisual } from './components/ProjectCardVisual';
 
 const INQUIRY_TOPICS = [
   'Project Inquiry',
@@ -395,20 +396,26 @@ export default function App() {
               </p>
 
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
-                <h2
-                  className="font-display font-medium tracking-[-0.03em] leading-[1.05]"
-                  style={{
-                    fontSize: 'clamp(2.35rem, 5.5vw, 5rem)',
-                    textWrap: 'balance',
-                  }}
-                >
-                  Things I&apos;ve <span className="text-[#88775d]">worked on.</span>
-                </h2>
+                <div>
+                  <h2
+                    className="font-display font-medium tracking-[-0.03em] leading-[1.05]"
+                    style={{
+                      fontSize: 'clamp(2.35rem, 5.5vw, 5rem)',
+                      textWrap: 'balance',
+                    }}
+                  >
+                    Things I&apos;ve <span className="text-[#88775d]">worked on.</span>
+                  </h2>
+                  <p className="mt-4 text-sm sm:text-base text-[#5f594e] max-w-xl">
+                    Selected coursework, web builds, and practical utilities. Click any project to
+                    explore its deliverables and technical details.
+                  </p>
+                </div>
 
                 <div
                   role="tablist"
                   aria-label="Filter projects by category"
-                  className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#d8ccb2] rounded-lg self-start md:self-auto"
+                  className="inline-flex flex-wrap items-center gap-1 p-1.5 bg-[#d8ccb2] rounded-xl self-start md:self-auto"
                 >
                   {(
                     [
@@ -426,81 +433,135 @@ export default function App() {
                         role="tab"
                         aria-selected={active}
                         onClick={() => setProjectFilter(tab.id)}
-                        className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        className={`relative px-4 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 ${
                           active
-                            ? 'bg-[#171716] text-[#e9dfca]'
+                            ? 'text-[#e9dfca]'
                             : 'text-[#4e4940] hover:text-[#171716]'
                         }`}
                       >
-                        {tab.label}
+                        {active && (
+                          <motion.span
+                            layoutId="project-filter-indicator"
+                            transition={{ duration: 0.22, ease: EASE_SETTLE }}
+                            className="absolute inset-0 bg-[#171716] rounded-lg"
+                          />
+                        )}
+                        <span className="relative z-10">{tab.label}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-7 gap-y-12">
-                {filteredProjects.map((project, index) => {
-                  const surfaceClass =
-                    project.surfaceVariant === 'sand'
-                      ? 'bg-[#b9a88b] text-[#171716]'
-                      : project.surfaceVariant === 'oat'
-                        ? 'bg-[#d5c7ad] text-[#171716]'
-                        : 'bg-[#242321] text-[#e9dfca]';
+              <motion.div
+                layout
+                className="grid grid-cols-1 md:grid-cols-2 gap-7"
+              >
+                <AnimatePresence mode="popLayout">
+                  {filteredProjects.map((project, index) => {
+                    const isFeatured = projectFilter === 'all' && index === 0;
 
-                  const spanFull = projectFilter === 'all' && index === 2 ? 'md:col-span-2' : '';
-
-                  return (
-                    <motion.article
-                      key={project.id}
-                      initial={{ opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.15 }}
-                      transition={{ duration: 0.4, delay: index * 0.06, ease: EASE_SETTLE }}
-                      className={`group ${spanFull}`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProject(project)}
-                        className="w-full text-left rounded-2xl focus-visible:outline-2 focus-visible:outline-[#171716]"
+                    return (
+                      <motion.article
+                        key={project.id}
+                        layout
+                        initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                        transition={{ duration: 0.32, delay: index * 0.05, ease: EASE_SETTLE }}
+                        className={`group ${isFeatured ? 'md:col-span-2' : ''}`}
                       >
-                        <div
-                          className={`relative h-[280px] sm:h-[350px] rounded-2xl flex items-center justify-center p-8 overflow-hidden transition-transform duration-200 group-hover:-translate-y-1 ${surfaceClass}`}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedProject(project)}
+                          className="w-full h-full text-left rounded-2xl overflow-hidden border border-[#171716]/15 bg-[#e3d7be] hover:border-[#171716]/35 transition-all duration-200 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-[#171716]"
                         >
-                          <span className="absolute top-5 left-5 text-[13px] tabular-nums">
-                            {project.number}
-                          </span>
+                          {isFeatured ? (
+                            <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+                              <div className="lg:col-span-7">
+                                <ProjectCardVisual project={project} featured />
+                              </div>
 
-                          <h3
-                            className="font-display font-black text-center leading-[0.9] tracking-[-0.04em] uppercase transition-transform duration-300 group-hover:scale-[1.03]"
-                            style={{ fontSize: 'clamp(2.25rem, 6vw, 4.75rem)' }}
-                          >
-                            {project.codeTitleTop}
-                            <br />
-                            {project.codeTitleBottom}
-                          </h3>
-                        </div>
+                              <div className="lg:col-span-5 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
+                                <div>
+                                  <p className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#766d5e] mb-2">
+                                    Featured Case Study · {project.role}
+                                  </p>
+                                  <h3 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-[#171716]">
+                                    {project.title}
+                                  </h3>
+                                  <p className="mt-3 text-sm sm:text-[15px] leading-relaxed text-[#4e4940]">
+                                    {project.overview}
+                                  </p>
 
-                        <div className="pt-5 flex items-center justify-between gap-4">
-                          <div>
-                            <h3 className="text-xl font-medium text-[#171716]">{project.title}</h3>
-                            <p className="text-sm text-[#766d5e] mt-1.5">
-                              {project.subtitle} · {project.year}
-                            </p>
-                          </div>
+                                  <ul className="mt-5 space-y-2 text-xs sm:text-sm text-[#4e4940] border-t border-[#171716]/12 pt-4">
+                                    {project.highlights.slice(0, 2).map((item) => (
+                                      <li key={item} className="flex items-start gap-2.5">
+                                        <span className="text-[#88775d]" aria-hidden="true">
+                                          —
+                                        </span>
+                                        <span>{item}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
 
-                          <span
-                            aria-hidden="true"
-                            className="text-2xl text-[#171716] transition-transform duration-200 group-hover:translate-x-1 group-hover:-translate-y-1 shrink-0"
-                          >
-                            ↗
-                          </span>
-                        </div>
-                      </button>
-                    </motion.article>
-                  );
-                })}
-              </div>
+                                <div className="pt-4 border-t border-[#171716]/12 flex items-center justify-between gap-4">
+                                  <span className="text-xs font-semibold tracking-wide text-[#171716]">
+                                    Inspect Case Study
+                                  </span>
+                                  <span
+                                    aria-hidden="true"
+                                    className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#171716] text-[#e9dfca] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0"
+                                  >
+                                    <ArrowUpRight className="w-4 h-4" />
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex flex-col h-full">
+                              <ProjectCardVisual project={project} />
+
+                              <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between gap-5">
+                                <div>
+                                  <div className="flex items-start justify-between gap-4">
+                                    <div>
+                                      <h3 className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#171716]">
+                                        {project.title}
+                                      </h3>
+                                      <p className="text-xs font-medium text-[#766d5e] mt-1">
+                                        {project.role} · {project.subtitle}
+                                      </p>
+                                    </div>
+                                    <span
+                                      aria-hidden="true"
+                                      className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[#171716]/20 text-[#171716] group-hover:bg-[#171716] group-hover:text-[#e9dfca] transition-colors shrink-0"
+                                    >
+                                      <ArrowUpRight className="w-4 h-4" />
+                                    </span>
+                                  </div>
+
+                                  <p className="mt-3.5 text-sm leading-relaxed text-[#4e4940] line-clamp-2">
+                                    {project.overview}
+                                  </p>
+                                </div>
+
+                                <div className="pt-4 border-t border-[#171716]/12 flex items-center justify-between text-xs font-semibold text-[#171716]">
+                                  <span>View Project Details</span>
+                                  <span className="text-[#766d5e] font-medium tabular-nums">
+                                    {project.highlights.length} Deliverables
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </button>
+                      </motion.article>
+                    );
+                  })}
+                </AnimatePresence>
+              </motion.div>
             </motion.div>
           </section>
 

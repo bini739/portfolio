@@ -2,5 +2,7 @@
   "name": "Biniyam Birhanu — Portfolio",
   "description": "Portfolio website of Biniyam Birhanu, Computer Science student, web designer, and software developer in Ethiopia.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
